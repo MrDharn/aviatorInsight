@@ -1,0 +1,29 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0d1017; color: #e8ebf2; }
+body { margin: 0; }
+.shell { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+h1 { margin: 0; font-size: 1.4rem; } h1 span { color: #ff4d67; }
+h2 { margin: 0 0 8px; font-size: 1.05rem; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+button, .button, input { font: inherit; color: inherit; background: #171b26; border: 1px solid #2a3042; border-radius: 8px; padding: 8px 14px; }
+button, .button { cursor: pointer; text-decoration: none; }
+button:disabled { opacity: .45; cursor: default; }
+button.active, button.primary { background: #ff4d67; border-color: #ff4d67; color: #15070a; font-weight: 600; }
+section, .stat { background: #131722; border: 1px solid #232838; border-radius: 12px; }
+section { padding: 16px; margin-top: 16px; overflow-x: auto; }
+.warning { border-left: 3px solid #f2b84b; padding: 8px 12px; background: #f2b84b14; font-size: .9rem; }
+.alert { color: #ff8a9b; } .notice { color: #5ad1c5; }
+.muted { color: #8b93a7; font-size: .9rem; margin: 4px 0 12px; }
+.entry label { display: block; margin-bottom: 8px; }
+.entry div { display: flex; gap: 8px; } .entry input { flex: 1; min-width: 0; font-size: 1.1rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 16px; }
+.stat { padding: 12px; } .stat small, .ten small { display: block; color: #8b93a7; } .stat strong { font-size: 1.4rem; }
+.ten { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.ten li { border: 1px solid #2a3042; border-radius: 8px; padding: 8px; text-align: center; }
+.ten li.model { border-color: #5ad1c5; } .ten strong { font-size: 1.15rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #232838; }
+th { color: #8b93a7; font-weight: 500; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+.row.start { justify-content: flex-start; flex-wrap: wrap; }
+@media (max-width: 520px) { .ten { grid-template-columns: repeat(2, 1fr); } }
