@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { createApp } from "../src/app.js";
 import { parseCsv } from "../src/csv.js";
 import { openDb } from "../src/db.js";
+import { readFeed, startFeed } from "../src/feed.js";
 import { evaluate } from "../src/model.js";
 import { summary } from "../src/stats.js";
 
@@ -74,4 +75,25 @@ test("API: add, import, analyse, export, undo", async (t) => {
 
   await fetch(`${base}/rounds/last`, { method: "DELETE" });
   assert.equal((await (await fetch(`${base}/rounds`)).json()).total, 6);
+});
+
+test("feed adds only new rounds, oldest first", async (t) => {
+  assert.throws(() => readFeed([{ multiplier: 2 }], false), /round_id/);
+  const app = createApp(openDb(":memory:"));
+  const reply = { data: [{ id: 2, multiplier: "3.10x" }, { id: 1, multiplier: 1.2 }] };
+  assert.equal(app.locals.ingest(readFeed(reply, true)), 2);
+  assert.equal(app.locals.ingest(readFeed(reply, true)), 0);
+
+  const server = app.listen(0);
+  t.after(() => server.close());
+  const url = `http://localhost:${(server.address() as { port: number }).port}`;
+  const rows = (await (await fetch(`${url}/api/rounds`)).json()).rows;
+  assert.deepEqual(rows.map((r: { round_id: string }) => r.round_id), ["2", "1"]);
+
+  // A failing feed is reported, not thrown.
+  const status = { enabled: false, added: 0, lastCheck: null as string | null, error: null as string | null };
+  const stop = startFeed({ url: `${url}/missing`, seconds: 60, newestFirst: false }, app.locals.ingest, status);
+  t.after(stop);
+  while (!status.lastCheck) await new Promise((r) => setTimeout(r, 20));
+  assert.match(status.error!, /404/);
 });

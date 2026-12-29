@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { api, type Analysis, type Evaluation, type Outlook, type Rounds, type TrackRecord } from "./api";
+import { api, type Analysis, type Evaluation, type FeedStatus, type Outlook, type Rounds, type TrackRecord } from "./api";
 
 const TABS = ["Dashboard", "Statistics", "Model check", "History", "Data"] as const;
 type Tab = (typeof TABS)[number];
@@ -23,6 +23,18 @@ export default function App() {
       .then(([a, o]) => { setAnalysis(a); setOutlook(o); })
       .catch((e: Error) => setError(e.message));
   }, [version]);
+
+  // Ask the server every few seconds whether the feed brought in new rounds.
+  const [feed, setFeed] = useState<FeedStatus | null>(null);
+  useEffect(() => {
+    const check = () => api<FeedStatus>("/feed").then(setFeed).catch(() => setFeed(null));
+    void check();
+    const timer = setInterval(check, 5000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (feed?.added) setVersion((v) => v + 1);
+  }, [feed?.added]);
 
   const run = useCallback(async (action: () => Promise<string>) => {
     setBusy(true); setError(""); setNotice("");
@@ -55,6 +67,11 @@ export default function App() {
         This describes past rounds. It cannot tell you the next multiplier, and the game keeps an edge over
         players, so do not stake money on anything shown here.
       </p>
+      {feed?.enabled && (
+        <p className={feed.error ? "alert" : "notice"}>
+          {feed.error ? `Auto update problem: ${feed.error}` : `Auto update on. ${feed.added} new rounds since the server started.`}
+        </p>
+      )}
       {error && <p className="alert" role="alert">{error}</p>}
       {notice && <p className="notice" role="status">{notice}</p>}
 

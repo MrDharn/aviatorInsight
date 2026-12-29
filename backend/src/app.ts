@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { allRounds, insertRounds, type NewRound } from "./db.js";
 import { parseCsv, parseMultiplier } from "./csv.js";
 import { distribution, patternCheck, rolling, summary } from "./stats.js";
+import type { FeedStatus } from "./feed.js";
 import { evaluate, HORIZON, MIN_ROUNDS, type StepResult } from "./model.js";
 
 export function createApp(db: DatabaseSync) {
@@ -62,6 +63,25 @@ export function createApp(db: DatabaseSync) {
     const stmt = db.prepare("INSERT OR REPLACE INTO forecasts (after_id, step, prob) VALUES (?, ?, ?)");
     for (const s of o.steps) stmt.run(last.id, s.step, s.prob2x);
   }
+
+  const feed: FeedStatus = { enabled: false, added: 0, lastCheck: null, error: null };
+  app.locals.feed = feed;
+
+  /** Saves the rounds not seen before and returns how many there were. */
+  app.locals.ingest = (rows: NewRound[]) => {
+    const known = db.prepare("SELECT 1 FROM rounds WHERE round_id = ?");
+    const fresh = [...new Map(rows.map((r) => [r.round_id!, r])).values()].filter((r) => !known.get(r.round_id));
+    if (fresh.length) {
+      insertRounds(db, fresh);
+      changed();
+      recordForecast();
+    }
+    return fresh.length;
+  };
+
+  app.get("/api/feed", (_req, res) => {
+    res.json(feed);
+  });
 
   app.get("/api/rounds", (req, res) => {
     const limit = Math.min(Number(req.query.limit) || 100, 1000);

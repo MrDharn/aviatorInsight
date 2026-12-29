@@ -24,6 +24,7 @@ export interface Evaluation {
 export interface TrackRecord {
   scored: number; averagePredicted: number | null; actualRate: number | null; brier: number | null;
 }
+export interface FeedStatus { enabled: boolean; added: number; lastCheck: string | null; error: string | null }
 export interface Rounds {
   total: number;
   rows: { id: number; round_id: string | null; played_at: string | null; multiplier: number; source: string }[];

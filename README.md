@@ -42,3 +42,14 @@ rounds (or all of them, if fewer) and tested on the newest 30%. It is used only 
 historical rate is shown. The model retrains when the data changes, so no training button is needed.
 
 The database is `data/aviator.db`. There is no login, so the server listens on your own machine only.
+
+## Automatic updates
+
+Copy `.env.example` to `.env`, set `FEED_URL`, then restart. The server checks the URL and saves rounds it
+has not seen. The reply must be JSON like this (`data` instead of `rounds`, or a bare list, also work):
+
+    { "rounds": [ { "round_id": "1001", "multiplier": 1.45 } ] }
+
+Aviator has no public results API that this app knows of. Use only a feed you are permitted to use, and do
+not point it at a betting account or scrape a casino site. If your feed's format differs, change
+`readFeed` in `backend/src/feed.ts`.
