@@ -9,7 +9,6 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "aviator-insight": "file:..",
     "csv-parse": "^7.0.3",
     "express": "^5.3.0"
   },

@@ -140,9 +140,9 @@ function NextTen({ outlook }: { outlook: Outlook }) {
   const validated = outlook.steps.filter((s) => s.basis === "model").length;
   return (
     <section>
-      <h2>Next 10 rounds</h2>
+      <h2>10 predictions</h2>
       <p className="muted">
-        Estimated chance that each round reaches 2x.{" "}
+        Each card is the more likely side and how often that call should be right.{" "}
         {!outlook.modelReady
           ? `The model needs ${outlook.minRounds} rounds (you have ${outlook.rounds}), so these are your historical rate.`
           : validated === 0
@@ -153,8 +153,8 @@ function NextTen({ outlook }: { outlook: Outlook }) {
         {outlook.steps.map((s) => (
           <li key={s.step} className={s.basis}>
             <small>Round +{s.step}</small>
-            <strong>{pct(s.prob2x)}</strong>
-            <small>{s.basis === "model" ? "model" : "history"}</small>
+            <strong>{s.prob2x >= 0.5 ? "2x or more" : "Below 2x"}</strong>
+            <small>{pct(Math.max(s.prob2x, 1 - s.prob2x))} · {s.basis}</small>
           </li>
         ))}
       </ol>
